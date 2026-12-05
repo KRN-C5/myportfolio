@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOTCHA — Passive bot detection | Kiran C</title>
+<meta name="description" content="A cursor moves, slows down, then clicks. BOTCHA uses the rhythm of those interactions to distinguish people from automated traffic.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://krn-c5.vercel.app/projects/botcha/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BOTCHA — Passive bot detection | Kiran C">
+<meta property="og:description" content="A cursor moves, slows down, then clicks. BOTCHA uses the rhythm of those interactions to distinguish people from automated traffic.">
+<meta property="og:image" content="https://krn-c5.vercel.app/assets/archive/botcha-team.jpg">
+<meta property="og:image:alt" content="The BOTCHA team stands behind its demonstration laptops at the Smart India Hackathon 2024 grand finale.">
+<meta property="og:url" content="https://krn-c5.vercel.app/projects/botcha/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/kc.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="/kit.css">
+<link rel="stylesheet" href="/case.css">
+<script>try{if(sessionStorage.getItem('kc-nav'))document.documentElement.classList.add('is-entering')}catch(e){}</script>
+<script defer src="/vendor/gsap.min.js"></script>
+<script defer src="/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/vendor/lenis.min.js"></script>
+<script defer src="/kit.js"></script>
+<script defer src="/case.js"></script>
+</head>
+<body style="--accent:#a7c8ff">
+<a class="skip" href="#story">Skip to the case study</a>
+<header class="cs-nav">
+  <a class="cs-home" href="/">Kiran C<b>.</b></a>
+  <p class="cs-index mono">(01/04) BOTCHA</p>
+  <a class="cs-all" href="/#work">All work</a>
+</header>
+
+<main>
+  <section class="cs-hero" aria-labelledby="cs-title">
+    <canvas class="cs-gl" aria-hidden="true"></canvas>
+    <p class="cs-kicker"><span class="mono">(01)</span> Passive bot detection</p>
+    <div class="scroll-cue cs-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    <h1 class="cs-title rise" id="cs-title" data-chars>BOTCHA<em>’24</em></h1>
+    <dl class="cs-meta">
+      <div><dt>Role</dt><dd>ML pipeline &amp; full-stack development</dd></div>
+      <div><dt>Context</dt><dd>Smart India Hackathon 2024</dd></div>
+      <div><dt>Year</dt><dd>2024</dd></div>
+      <div><dt>Demo</dt><dd><a href="https://www.youtube.com/watch?v=o6A6sKRb26g" target="_blank" rel="noopener" data-cursor="Play">Watch the demo ↗</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="cs-reveal" aria-label="Project photograph">
+    <div class="cs-reveal-pin">
+      <figure class="cs-shot">
+        <img src="/assets/archive/botcha-team.jpg" srcset="/assets/archive/botcha-team-small.jpg 520w, /assets/archive/botcha-team.jpg 1440w" sizes="100vw" width="1440" height="959" alt="The BOTCHA team stands behind its demonstration laptops at the Smart India Hackathon 2024 grand finale." fetchpriority="high">
+        <i class="cross tl"></i><i class="cross tr"></i><i class="cross bl"></i><i class="cross br"></i>
+      </figure>
+      <p class="cs-shot-cap" data-words>The BOTCHA team at the Smart India Hackathon 2024 national final.</p>
+    </div>
+  </section>
+
+  <section class="cs-statement" id="story" tabindex="-1">
+    <p class="cs-lead" data-fill>A cursor moves, slows down, then clicks. BOTCHA uses the rhythm of those interactions to distinguish people from automated traffic.</p>
+  </section>
+
+
+  <section class="lab lab-trail" aria-labelledby="lab-title">
+    <div class="lab-copy">
+      <h2 id="lab-title" class="rise" data-chars>Move your cursor here.</h2>
+      <p data-words>BOTCHA read signals like these: the path a pointer takes, how its speed changes and the pauses before a click. This panel draws yours in your browser. Nothing is sent anywhere.</p>
+      <button class="lab-bot" type="button" data-magnetic>Replay a scripted bot</button>
+      <p class="lab-note">An illustration of the inputs, not the trained model.</p>
+    </div>
+    <div class="lab-pad" data-cursor="Draw">
+      <canvas role="img" aria-label="Live drawing of your pointer path"></canvas>
+      <p class="lab-hint" aria-hidden="true">Draw with your cursor or finger</p>
+      <dl class="lab-read" aria-live="polite">
+        <div><dt>Speed</dt><dd data-r="speed">0 px/s</dd></div>
+        <div><dt>Rhythm variation</dt><dd data-r="var">—</dd></div>
+        <div><dt>Turns</dt><dd data-r="turns">0</dd></div>
+        <div><dt>Reads as</dt><dd data-r="verdict">Waiting for movement</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="cs-chapters" aria-label="The story">
+    <article class="cs-ch">
+      <p class="cs-ch-n" aria-hidden="true">01</p>
+      <div class="cs-ch-body"><h2 class="rise" data-chars>Reading a gesture</h2><p data-words>A CAPTCHA asks someone to stop what they are doing and solve a challenge. Our classifier could work while that person continued using the site. Mouse movement, click cadence and scrolling supplied the inputs.</p></div>
+    </article>
+    <figure class="cs-band"><img src="/assets/archive/botcha-final.jpg" srcset="/assets/archive/botcha-final-small.jpg 520w, /assets/archive/botcha-final.jpg 1440w" sizes="100vw" alt="The BOTCHA team with its project poster at the national final." loading="lazy" decoding="async"></figure>
+    <article class="cs-ch">
+      <p class="cs-ch-n" aria-hidden="true">02</p>
+      <div class="cs-ch-body"><h2 class="rise" data-chars>From browser to inference</h2><p data-words>I built the full-stack application and the machine-learning pipeline. The pipeline processed more than 10,000 interaction events per second, with inference taking less than 50 milliseconds.</p></div>
+    </article>
+  </section>
+
+  <section class="cs-nums" aria-labelledby="nums-title" style="--k:3">
+    <div class="nums-pin">
+      <h2 class="nums-title rise" id="nums-title" data-chars>By the numbers</h2>
+      <div class="nums-track"><article class="num"><p class="num-v mono" data-count>10,000+</p><p class="num-k">interaction events processed every second</p></article><article class="num"><p class="num-v mono" data-count>&lt;50ms</p><p class="num-k">from gesture to inference</p></article><article class="num"><p class="num-v mono" data-count>+31</p><p class="num-k">percentage points over the rule-based baseline</p></article></div>
+      <i class="nums-bar" aria-hidden="true"><b></b></i>
+    </div>
+  </section>
+  <section class="cs-result" aria-labelledby="result-title">
+    <div class="cs-result-bg" aria-hidden="true"></div>
+    <p class="cs-label" id="result-title">Measured result</p>
+    <p class="cs-stat mono" data-count>94%</p>
+    <p class="cs-measure">bot detection accuracy on held-out test data</p>
+    <div class="cs-result-body">
+      <p data-words>On that test set, the model improved on the rule-based baseline by 31 percentage points. Our team presented BOTCHA as a national finalist at Smart India Hackathon 2024.</p>
+      <div><p class="cs-label">Technology</p><ul class="cs-tech"><li>React</li><li>Node.js</li><li>WebSocket</li><li>TensorFlow</li><li>Scikit-learn</li><li>PostgreSQL</li></ul></div>
+    </div>
+  </section>
+  <section class="cs-media" aria-labelledby="media-title">
+    <figure class="cs-mark"><img src="/assets/project-botcha.jpg" width="800" height="800" loading="lazy" alt="BOTCHA wordmark from the original project"></figure>
+    <div class="cs-media-copy">
+      <h2 id="media-title" class="rise" data-chars>The demonstration</h2>
+      <p data-words>The team’s original BOTCHA project video.</p>
+      <div class="cs-btns"><a class="cs-btn" href="https://www.youtube.com/watch?v=o6A6sKRb26g" target="_blank" rel="noopener" data-magnetic data-cursor="Open"><span class="play" aria-hidden="true"></span>Watch on YouTube</a></div>
+    </div>
+  </section>
+
+  <a class="cs-next" href="/projects/maitri/" data-cursor="Next">
+    <span class="cs-label">Next project</span>
+    <span class="cs-next-name rise" data-chars>MAITRI</span>
+    <span class="cs-next-img" aria-hidden="true"><img src="/assets/archive/maitri-team-small.jpg" alt="" loading="lazy"></span>
+    <span class="cs-next-meta">AI astronaut assistant · 2025</span>
+  </a>
+</main>
+
+<footer class="cs-foot">
+  <a href="/">Kiran C</a>
+  <a href="/#work">All projects</a>
+  <a href="mailto:kiran2004c@gmail.com">Let’s talk ↗</a>
+</footer>
+
+<button class="m-menu-btn" type="button" aria-expanded="false" aria-controls="m-menu"><span>Menu</span><i></i><i></i></button>
+<nav class="m-menu" id="m-menu" aria-label="Site" hidden>
+  <ul class="m-menu-links">
+    <li><a href="/"><sup>00</sup>Home</a></li>
+    <li><a href="/projects/botcha/" aria-current="page"><sup>01</sup>BOTCHA</a></li>
+    <li><a href="/projects/maitri/"><sup>02</sup>MAITRI</a></li>
+    <li><a href="/projects/chargeone/"><sup>03</sup>ChargeOne</a></li>
+    <li><a href="/projects/cadence/"><sup>04</sup>Cadence</a></li>
+    <li><a href="/#contact"><sup>05</sup><em>Contact</em></a></li>
+  </ul>
+  <div class="m-menu-foot">
+    <a href="https://github.com/KRN-C5" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/krn-c5/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:kiran2004c@gmail.com">kiran2004c@gmail.com</a>
+  </div>
+</nav>
+<div class="cursor" aria-hidden="true"><span></span></div>
+<div class="grain" aria-hidden="true"></div>
+</body>
+</html>

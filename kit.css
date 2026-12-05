@@ -1,0 +1,76 @@
+/* Kiran C — shared kit: cursor, grain, page curtain, split-text masks, scroll cue. */
+
+/* ---------- page curtain ---------- */
+html::before,html::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;clip-path:inset(100% 0 0 0)}
+html::before{background:#ff2a06}
+html::after{background:#0a0a0a}
+html.is-leaving::before{clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.87,0,.13,1)}
+html.is-leaving::after{clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.87,0,.13,1) .14s}
+html.is-entering::before,html.is-entering::after{clip-path:inset(0 0 0 0);animation:kc-curtain-safety 0s 2.4s forwards}
+html.is-entering.entered::after{clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.87,0,.13,1)}
+html.is-entering.entered::before{clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.87,0,.13,1) .12s}
+@keyframes kc-curtain-safety{to{clip-path:inset(0 0 100% 0)}}
+
+/* ---------- split text ---------- */
+.wd{display:inline-block}
+.rise .wd{overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
+.ch{display:inline-block;will-change:transform}
+
+/* ---------- scroll cue ---------- */
+.scroll-cue{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.scroll-cue i{position:relative;display:block;width:1px;height:54px;background:rgba(255,255,255,.25);overflow:hidden}
+.scroll-cue i::after{content:"";position:absolute;left:0;top:0;width:1px;height:40%;background:#fff;animation:kc-cue 1.8s cubic-bezier(.77,0,.175,1) infinite}
+@keyframes kc-cue{0%{transform:translateY(-100%)}100%{transform:translateY(250%)}}
+
+/* ---------- cursor + grain ---------- */
+.cursor{position:fixed;left:0;top:0;z-index:90;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.cursor span{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;mix-blend-mode:difference;display:grid;place-items:center;
+  font-size:0;color:#0a0a0a;text-transform:uppercase;letter-spacing:.06em;font-weight:600;white-space:nowrap;
+  transition:width .5s cubic-bezier(.16,1,.3,1),height .5s cubic-bezier(.16,1,.3,1),margin .5s cubic-bezier(.16,1,.3,1),font-size .3s ease,background .3s ease}
+.cursor.on span{width:92px;height:92px;margin:-46px 0 0 -46px;font-size:11px;mix-blend-mode:normal;background:#f0f0f0}
+.has-cursor .cursor{opacity:1}
+[data-magnetic]{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.grain{position:fixed;inset:-50%;z-index:95;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,1%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+@media (pointer:coarse){.cursor{display:none}}
+
+/* ---------- phone menu ---------- */
+.m-menu-btn,.m-menu,.m-menu[hidden]{display:none}
+@media (max-width:900px){.m-menu[hidden]{display:none}}
+@media (max-width:900px){
+  html{-webkit-tap-highlight-color:transparent}
+  a,button{touch-action:manipulation}
+  .m-menu-btn{display:flex;align-items:center;gap:10px;position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:120;height:44px;padding:0 18px;border:0;border-radius:99px;
+    background:#f0f0f0;color:#0a0a0a;font:600 13px/1 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+    opacity:0;transform:translateY(-12px) scale(.9);pointer-events:none;transition:opacity .4s ease,transform .6s cubic-bezier(.16,1,.3,1),background .3s ease,color .3s ease}
+  .m-btn-on .m-menu-btn,.menu-open .m-menu-btn{opacity:1;transform:none;pointer-events:auto}
+  .menu-open .m-menu-btn{background:#ff2a06;color:#fff}
+  .m-menu-btn i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+  .m-menu-btn i+i{margin-left:-6px}
+  .menu-open .m-menu-btn i{transform:scale(1.6)}
+  .m-menu{display:flex;flex-direction:column;position:fixed;inset:0;z-index:110;background:#0a0a0a;color:#f0f0f0;padding:max(96px,calc(env(safe-area-inset-top) + 84px)) var(--gut,20px) max(28px,env(safe-area-inset-bottom));
+    clip-path:circle(0px at calc(100% - 52px) 36px);transition:clip-path .7s cubic-bezier(.87,0,.13,1);overflow:auto}
+  .m-menu.open{clip-path:circle(150% at calc(100% - 52px) 36px)}
+  .m-menu-links{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .m-menu-links li{overflow:hidden}
+  .m-menu-links a{display:flex;align-items:baseline;gap:12px;font-size:clamp(2.6rem,13vw,4.4rem);line-height:1.08;letter-spacing:-.05em;padding:2px 0;
+    transform:translateY(105%);transition:transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i,0) * 60ms + 180ms)}
+  .m-menu-links a sup{font-size:12px;letter-spacing:.06em;color:#ff2a06;font-variant-numeric:tabular-nums}
+  .m-menu-links em{font-family:'Instrument Serif',serif;font-style:italic;letter-spacing:-.02em}
+  .m-menu.open .m-menu-links a{transform:none}
+  .m-menu-foot{margin-top:auto;padding-top:32px;border-top:1px solid rgba(240,240,240,.14);display:flex;flex-wrap:wrap;gap:12px 22px;font-size:15px;font-weight:500;
+    opacity:0;transform:translateY(14px);transition:opacity .5s ease .5s,transform .7s cubic-bezier(.16,1,.3,1) .5s}
+  .m-menu.open .m-menu-foot{opacity:1;transform:none}
+  .m-menu-foot a{min-height:44px;display:inline-flex;align-items:center}
+  .menu-open body{overflow:hidden}
+}
+@media (hover:none){
+  a:active,button:active{transform:scale(.97);transition:transform .15s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  .grain{animation:none}.cursor{display:none}.scroll-cue i::after{animation:none}
+  html::before,html::after{display:none}
+  .m-menu,.m-menu-links a,.m-menu-foot{transition:none!important}
+}
