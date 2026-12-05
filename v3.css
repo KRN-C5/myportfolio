@@ -372,3 +372,40 @@ body.on-light .timeline .seg{background:rgba(10,10,10,.14)}body.on-light .timeli
   .viewer img{height:auto;max-height:70dvh}
   .viewer-close{min-height:44px}
 }
+
+/* ---------- FIELD NOTES on phones: native swipe carousel (body.m-swipe, set by JS) ---------- */
+@media (max-width:900px){
+  body.m-swipe .gallery-pin{padding:12vh 0 10vh}
+  body.m-swipe .gallery-title{padding:0 var(--gut);margin-bottom:5vh}
+  body.m-swipe .ring{--cw:78vw;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    padding:6px calc((100vw - var(--cw)) / 2);touch-action:pan-x pan-y}
+  body.m-swipe .ring::-webkit-scrollbar{display:none}
+  body.m-swipe .ring button{flex:0 0 var(--cw);aspect-ratio:4/5;scroll-snap-align:center;scroll-snap-stop:always;border-radius:4px;contain:paint}
+  body.m-swipe .ring button img{transform:scale(1.18);filter:var(--grade);transition:none}
+  body.m-swipe .ring button.front img{filter:var(--grade-on)}
+  body.m-swipe .ring button span{opacity:0}
+  body.m-swipe .orbit-hud{display:block;position:static;margin:4vh var(--gut) 0;max-width:none;min-height:7.5em}
+  body.m-swipe .orbit-title{font-size:1.4rem}
+  body.m-swipe .orbit-cap{font-size:14px;opacity:.65}
+  body.m-swipe .orbit-meter{display:grid;position:static;margin:3vh var(--gut) 0;justify-items:start}
+  body.m-swipe .orbit-meter i{width:100%}
+}
+/* focus + parallax driven by the strip's own scroll position (Safari 26+, Chrome 115+): no JS per frame */
+@supports (animation-timeline:view()){
+  @media (max-width:900px) and (prefers-reduced-motion:no-preference){
+    body.m-swipe .ring button{animation:fn-focus linear both;animation-timeline:view(inline)}
+    body.m-swipe .ring button img{animation:fn-pan linear both;animation-timeline:view(inline)}
+  }
+}
+@keyframes fn-focus{0%{scale:.86}50%{scale:1}100%{scale:.86}}
+@keyframes fn-pan{0%{translate:9% 0;opacity:.45}50%{translate:0 0;opacity:1}100%{translate:-9% 0;opacity:.45}}
+/* older browsers: the centred card is marked .front by JS */
+@supports not (animation-timeline:view()){
+  @media (max-width:900px){
+    body.m-swipe .ring button{scale:.9;transition:scale .45s var(--ease-out)}
+    body.m-swipe .ring button img{opacity:.5;transition:opacity .45s ease}
+    body.m-swipe .ring button.front{scale:1}
+    body.m-swipe .ring button.front img{opacity:1}
+  }
+}

@@ -295,6 +295,57 @@
     };
   }
 
+  /* ---------- field notes on phones: a native swipe carousel ----------
+     The browser scrolls and snaps it on the compositor; focus and parallax come from CSS scroll-driven
+     animations (v3.css). JavaScript only updates the caption when a new photograph settles in the centre. */
+  function swipe() {
+    document.body.classList.add('m-swipe');
+    const strip = $('.ring'), cards = $$('.ring button');
+    const hudN = $('.orbit-count b'), hudT = $('.orbit-title span'), hudC = $('.orbit-cap'), meter = $('.orbit-meter b');
+    let front = -1, raf = 0;
+    const hint = $('.orbit-meter span'), hintText = hint.textContent;
+    hint.textContent = 'Swipe · Tap to open';
+    const setFront = i => {
+      if (i === front) return;
+      front = i;
+      cards.forEach((c, k) => c.classList.toggle('front', k === i));
+      hudN.textContent = String(i + 1).padStart(2, '0');
+      gsap.timeline()
+        .to([hudT, hudC], { opacity: 0, y: -6, duration: .15, ease: 'power2.in' })
+        .add(() => { hudT.textContent = PHOTOS[i][1]; hudC.textContent = PHOTOS[i][2]; })
+        .to(hudT, { opacity: 1, y: 0, duration: .35, ease: 'power3.out' })
+        .to(hudC, { opacity: .65, y: 0, duration: .35, ease: 'power3.out' }, '<.04');
+    };
+    /* the card nearest the centre is the one on show; meter follows the strip */
+    const sync = () => {
+      raf = 0;
+      const max = strip.scrollWidth - strip.clientWidth;
+      meter.style.transform = `scaleX(${max > 0 ? strip.scrollLeft / max : 0})`;
+      const mid = strip.scrollLeft + strip.clientWidth / 2;
+      let best = 0, bd = Infinity;
+      cards.forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } });
+      setFront(best);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync); };
+    strip.addEventListener('scroll', onScroll, { passive: true });
+    sync();
+    window.__orbitClick = i => {
+      if (i === front) return openViewer(i);
+      const c = cards[i];
+      strip.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - strip.clientWidth / 2, behavior: 'smooth' });
+    };
+    return () => {
+      strip.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      window.__orbitClick = null;
+      document.body.classList.remove('m-swipe');
+      hint.textContent = hintText;
+      cards.forEach(c => c.classList.remove('front'));
+      gsap.set([hudT, hudC], { clearProps: 'all' });
+      meter.style.removeProperty('transform');
+    };
+  }
+
   const mm = gsap.matchMedia();
 
   /* ---------- every width, motion allowed: text reveals ---------- */
@@ -483,7 +534,7 @@
       scrollTrigger: { trigger: li, start: 'top 94%' },
     }));
 
-    return corridor(true);
+    return swipe();
   });
 
   /* refresh once fonts settle so measured offsets are right */
