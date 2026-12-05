@@ -409,3 +409,17 @@ body.on-light .timeline .seg{background:rgba(10,10,10,.14)}body.on-light .timeli
     body.m-swipe .ring button.front img{opacity:1}
   }
 }
+
+/* ---------- WORK on desktop: previews as angled panels in perspective (.w-persp, set by JS) ---------- */
+@media (min-width:901px){
+  .w-persp .preview{width:min(34vw,520px);perspective:1400px;perspective-origin:0% 45%}
+  .w-persp .preview-frame{overflow:visible;background:none}
+  .w-persp .preview-frame figure{clip-path:none;transition:none;transform-origin:50% 50%;will-change:transform,opacity;
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.95);outline:1px solid rgba(240,240,240,.1);outline-offset:-1px;overflow:hidden;backface-visibility:hidden}
+  .w-persp .preview-frame figure:not(.on) img{filter:var(--grade) brightness(.62)}
+  .w-persp .preview-frame figure.on img{filter:var(--grade-on)}
+  .w-persp .preview-frame img{transition:filter .6s ease,transform 1.2s var(--ease-out)}
+  .w-persp .preview-note,.w-persp .preview-links,.w-persp .preview-head{position:relative;z-index:2}
+  .w-persp .preview-head{margin-bottom:34px}
+  .w-persp .preview-note{margin-top:34px}
+}

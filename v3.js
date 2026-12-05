@@ -441,11 +441,30 @@
     /* work: list scrolls through a fixed reading line, items bow away from the active one */
     const list = $('.work-list');
     const n = workItems.length;
+    /* previews: a row of angled panels in perspective. Every panel keeps the same tilt; scrolling carries
+       the row sideways, so the current project arrives at the front and the next ones wait further back. */
+    const workEl = $('.work'), stageFrame = $('.preview-frame');
+    workEl.classList.add('w-persp');
+    const TILT = 24;
+    const layoutPanels = f => {
+      const W = stageFrame.offsetWidth;
+      frames.forEach((fig, i) => {
+        const r = i - f;
+        /* waiting panels step back and to the right; a passed panel slides left toward the viewer and fades */
+        const x = r < 0 ? r * W * .42 : r * W * .62;
+        const z = r < 0 ? -r * 60 : -r * 520;
+        const op = r < 0 ? clamp(0, 1, 1 + (r + .45) * 2.4) : clamp(0, 1, 2.9 - r);
+        fig.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${TILT}deg)`;
+        fig.style.opacity = op.toFixed(3);
+        fig.style.visibility = op < .01 ? 'hidden' : '';
+      });
+    };
     const layoutWork = progress => {
       const f = progress * (n - 1);
       const rowH = workItems[0].offsetHeight;
       gsap.set(list, { y: innerHeight / 2 - rowH / 2 - list.offsetTop - f * rowH });
       workItems.forEach((li, i) => gsap.set(li, { x: Math.round(Math.abs(i - f) * 26 + Math.pow(i - f, 2) * 2) }));
+      layoutPanels(f);
       setWork(Math.round(f));
     };
     ScrollTrigger.create({
@@ -495,6 +514,8 @@
     const stopOrbit = corridor(false);
     return () => {
       stopOrbit();
+      workEl.classList.remove('w-persp');
+      frames.forEach(fig => fig.removeAttribute('style'));
       frame.removeEventListener('pointermove', onFrame);
       frame.removeEventListener('pointerleave', offFrame);
     };
