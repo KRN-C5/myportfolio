@@ -1,5 +1,10 @@
 /* Kiran C — shared kit: cursor, grain, page curtain, split-text masks, scroll cue. */
 
+/* page colour behind Safari's bars and overscroll, so the notch area matches the site */
+html{background:#0a0a0a}
+/* off-screen start positions of reveal animations must never widen the page (iOS would zoom out and wobble sideways) */
+html{overflow-x:clip}
+
 /* ---------- page curtain ---------- */
 html::before,html::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;clip-path:inset(100% 0 0 0)}
 html::before{background:#ff2a06}
@@ -68,6 +73,10 @@ html.is-entering.entered::before{clip-path:inset(0 0 100% 0);transition:clip-pat
 }
 @media (hover:none){
   a:active,button:active{transform:scale(.97);transition:transform .15s ease}
+}
+@media (max-width:900px){
+  /* a full-screen blended, animated layer recomposites the whole page every frame on phones */
+  .grain{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .grain{animation:none}.cursor{display:none}.scroll-cue i::after{animation:none}

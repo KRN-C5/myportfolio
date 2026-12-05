@@ -98,7 +98,7 @@
     const d = WORK[i], m = document.createElement('div');
     const src = frames[i].querySelector('img').getAttribute('src');
     m.className = 'li-meta';
-    m.innerHTML = `<a class="li-thumb" href="${d.href}" tabindex="-1" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></a><p>${d.kind}</p><a href="${d.href}">Case study ↗</a>` + (d.demo ? `<a href="${d.demo}" target="_blank" rel="noopener">${d.demoLabel || 'Watch demo'} ${d.demoLabel ? '↗' : '▶'}</a>` : '');
+    m.innerHTML = `<a class="li-thumb" href="${d.href}" tabindex="-1" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></a><p>${d.kind}</p><a href="${d.href}">Case study</a>` + (d.demo ? `<a href="${d.demo}" target="_blank" rel="noopener">${d.demoLabel || 'Watch demo'}</a>` : '');
     li.append(m);
   });
   setWork(0);
@@ -112,6 +112,9 @@
   /* ---------- wait for libs ---------- */
   if (!window.gsap || !window.ScrollTrigger) { document.documentElement.classList.add('no-motion', 'no-intro'); return; }
   gsap.registerPlugin(ScrollTrigger);
+  /* phones: the toolbar showing or hiding must not re-measure every trigger mid-scroll */
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  const isPhone = () => innerWidth <= 900;
 
   let lenis = null;
   if (!reduce && window.Lenis) {
@@ -173,6 +176,7 @@
     });
   }
   function updateUI() {
+    if (isPhone()) return;
     const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
     pct.textContent = Math.round(y / max * 100);
     document.body.classList.toggle('show-ui', y > innerHeight * 3.4 && y < $('.footer').offsetTop - innerHeight * .5);
@@ -203,7 +207,10 @@
     const N = cards.length, INTRO = 2.6;
     const stage = $('.ring-stage'), tilt = $('.ring-tilt'), hud = $('.orbit-hud');
     const hudN = $('.orbit-count b'), hudT = $('.orbit-title span'), hudC = $('.orbit-cap'), meter = $('.orbit-meter b');
-    let target = -INTRO, current = -INTRO, front = -1, mx = 0, my = 0, smx = 0, smy = 0, FORM = .2;
+    let target = -INTRO, current = -INTRO, front = -1, mx = 0, my = 0, smx = 0, smy = 0, FORM = .2, inView = false, idle = 0;
+    const imgs = cards.map(c => c.querySelector('img'));
+    /* phones follow the finger closely; desktop keeps the long glide */
+    const EASE = phone ? .16 : .075;
     const setFront = i => {
       if (i === front) return;
       front = i;
@@ -216,7 +223,10 @@
         .fromTo(hudC, { autoAlpha: 0, y: 8 }, { autoAlpha: .65, y: 0, duration: .5, ease: 'power2.out' }, '<');
     };
     const render = () => {
-      current += (target - current) * .075;
+      if (!inView) return;
+      /* settled: nothing moves, so skip the frame entirely */
+      if (Math.abs(target - current) < .0005 && Math.abs(mx - smx) < .0005 && Math.abs(my - smy) < .0005) { if (++idle > 2) return; } else idle = 0;
+      current += (target - current) * EASE;
       smx += (mx - smx) * .05; smy += (my - smy) * .05;
       const vel = clamp(-1.5, 1.5, target - current);
       const W = innerWidth, H = innerHeight;
@@ -232,7 +242,10 @@
         const rz = side * vel * 3 * Math.min(ar, 1);
         const op = r < 0 ? clamp(0, 1, 1 + (r + .25) * 2.6) : clamp(0, 1, 1 - (r - 3.4) * 1.1);
         c.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-        c.style.setProperty('--d', clamp(0, 1, 1 - ar * .42).toFixed(3));
+        const d = clamp(0, 1, 1 - ar * .42);
+        /* phones dim with opacity (composited); a per-frame filter repaints every photograph */
+        if (phone) imgs[i].style.opacity = (.34 + d * .66).toFixed(3);
+        else c.style.setProperty('--d', d.toFixed(3));
         c.style.opacity = op.toFixed(3);
         c.style.zIndex = 1000 - Math.round(r * 10);
         c.style.pointerEvents = op < .15 ? 'none' : '';
@@ -248,11 +261,13 @@
       target = p < FORM ? -INTRO + INTRO * (p / FORM) : q * (N - 1);
       meter.style.transform = `scaleX(${q})`;
     };
+    const vis = ScrollTrigger.create({ trigger: '.gallery', start: 'top bottom', end: 'bottom top', onToggle: s => { inView = s.isActive; idle = 0; } });
     const st = ScrollTrigger.create({
       trigger: '.gallery', start: 'top top', end: 'bottom bottom',
       onUpdate: s => apply(s.progress),
       onRefresh: s => { FORM = innerHeight * (phone ? 1.2 : 1.4) / Math.max(1, s.end - s.start); apply(s.progress); },
-      snap: {
+      /* snapping fights touch momentum on phones, so it is desktop only */
+      snap: phone ? false : {
         snapTo: v => {
           if (v < FORM * .9) return v; // let the arrival play out
           if (v <= FORM) return FORM;
@@ -270,6 +285,8 @@
     gsap.ticker.add(render);
     return () => {
       gsap.ticker.remove(render);
+      vis.kill();
+      imgs.forEach(im => im.style.removeProperty('opacity'));
       pin.removeEventListener('pointermove', onMove);
       window.__orbitClick = null;
       document.body.classList.remove('m-flow', 'g-depth');
@@ -282,9 +299,11 @@
 
   /* ---------- every width, motion allowed: text reveals ---------- */
   mm.add('(prefers-reduced-motion: no-preference)', () => {
+    /* blur filters on dozens of words are too heavy for phone GPUs: opacity only there */
+    const blur = px => (isPhone() ? {} : { filter: `blur(${px}px)` });
     /* about lead: words resolve out of blur */
-    gsap.fromTo('.about-lead .wd', { opacity: .12, filter: 'blur(10px)' }, {
-      opacity: 1, filter: 'blur(0px)', ease: 'none', stagger: { each: .04 },
+    gsap.fromTo('.about-lead .wd', { opacity: .12, ...blur(10) }, {
+      opacity: 1, ...blur(0), ease: 'none', stagger: { each: .04 },
       scrollTrigger: { trigger: '.about-lead', start: 'top 80%', end: 'bottom 48%', scrub: .5 },
     });
     /* fill: words brighten as the line passes the reading point */
@@ -294,7 +313,7 @@
     }));
     /* words: rise out of blur once */
     $$('[data-words]').forEach(el => gsap.from($$('.wd', el), {
-      yPercent: 60, opacity: 0, filter: 'blur(6px)', duration: .9, ease: 'power3.out', stagger: .025,
+      yPercent: 60, opacity: 0, ...blur(6), duration: .9, ease: 'power3.out', stagger: .025,
       scrollTrigger: { trigger: el, start: 'top 86%' },
     }));
     /* chars: rise from a mask */
@@ -434,7 +453,7 @@
   mm.add('(max-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
     /* hero drifts up and drains to monochrome as it leaves */
     gsap.to('.hero-name', {
-      yPercent: -45, opacity: .15, filter: 'blur(8px)', ease: 'none',
+      yPercent: -45, opacity: .15, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: s => glCtl.setMono(s.progress * .9) },
     });
     gsap.to('.hero-tag, .hero-cue', { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '40% top', scrub: true } });

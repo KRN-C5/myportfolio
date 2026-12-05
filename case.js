@@ -106,6 +106,8 @@
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  const phoneNow = () => innerWidth <= 900;
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const el = $(a.getAttribute('href'));
     if (!el) return;
@@ -128,7 +130,7 @@
 
     /* hero leaves: title lifts and blurs, the light drains to monochrome */
     gsap.to('.cs-title', {
-      yPercent: -35, filter: 'blur(6px)', opacity: .25, ease: 'none',
+      yPercent: -35, ...(phoneNow() ? {} : { filter: 'blur(6px)' }), opacity: .25, ease: 'none',
       scrollTrigger: { trigger: '.cs-hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: s => gl.setMono(s.progress) },
     });
     gsap.fromTo('.cs-meta, .cs-kicker, .cs-cue', { opacity: 1, y: 0 }, { opacity: 0, y: -30, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.cs-hero', start: '20% top', end: '60% top', scrub: true } });
@@ -149,7 +151,7 @@
       scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 50%', scrub: .6 },
     }));
     $$('.cs-chapters [data-words], .cs-result [data-words], .cs-media [data-words]').forEach(el => gsap.from($$('.wd', el), {
-      yPercent: 60, opacity: 0, filter: 'blur(6px)', duration: .9, ease: 'power3.out', stagger: .02,
+      yPercent: 60, opacity: 0, ...(phoneNow() ? {} : { filter: 'blur(6px)' }), duration: .9, ease: 'power3.out', stagger: .02,
       scrollTrigger: { trigger: el, start: 'top 86%' },
     }));
     $$('main [data-chars]:not(.cs-title)').forEach(el => gsap.from($$('.ch', el), {
@@ -201,14 +203,22 @@
     const chat = $('.lab-chat');
     if (chat) {
       chat.classList.add('chat-js');
-      const msgs = $$('.msg', chat), bars = $$('.mood b', chat);
+      const msgs = $$('.msg', chat), bars = $$('.mood b', chat), list = $('.chat', chat);
       let shown = -1;
+      /* how far the thread must slide up so the newest message sits at the bottom of the window */
+      const shiftFor = n => {
+        if (n < 0) return 0;
+        const last = msgs[n], room = list.clientHeight;
+        return Math.max(0, Math.round(last.offsetTop - list.offsetTop + last.offsetHeight - room));
+      };
       const show = n => {
         if (n === shown) return; shown = n;
         msgs.forEach((m, i) => m.classList.toggle('in', i <= n));
+        list.style.setProperty('--shift', shiftFor(n));
         const src = msgs[Math.max(0, n)].dataset.mood.split(',');
-        bars.forEach((b, i) => { b.style.width = (n < 0 ? 0 : src[i]) + '%'; });
+        bars.forEach((b, i) => { b.style.transform = `scaleX(${n < 0 ? 0 : src[i] / 100})`; });
       };
+      addEventListener('resize', () => list.style.setProperty('--shift', shiftFor(shown)));
       ScrollTrigger.create({
         trigger: chat, start: 'top 20%', end: 'bottom bottom',
         onUpdate: s => show(Math.min(msgs.length - 1, Math.floor(s.progress * (msgs.length + .4)) - (s.progress < .02 ? 1 : 0))),

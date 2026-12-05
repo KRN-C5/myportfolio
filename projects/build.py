@@ -160,7 +160,7 @@ def page(i, c):
     nxt = BY[c['next']]
     hid, hw, hh, halt = c['hero']
     yy = '’' + c['year'][2:]
-    demo_dd = (f'<a href="{c["demo"]}" target="_blank" rel="noopener" data-cursor="Play">{c.get("demo_label", "Watch the demo")} ↗</a>'
+    demo_dd = (f'<a href="{c["demo"]}" target="_blank" rel="noopener" data-cursor="Play">{c.get("demo_label", "Watch the demo")}</a>'
                if c['demo'] else 'Venture, no public demo')
     chapters = []
     for k, (h, p) in enumerate(c['chapters']):
@@ -221,7 +221,11 @@ def page(i, c):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
 <title>{E(c["title"])}</title>
 <meta name="description" content="{E(c["deck"])}">
 <meta name="theme-color" content="#0a0a0a">
@@ -298,7 +302,7 @@ def page(i, c):
 <footer class="cs-foot">
   <a href="/">Kiran C</a>
   <a href="/#work">All projects</a>
-  <a href="mailto:kiran2004c@gmail.com">Let’s talk ↗</a>
+  <a href="mailto:kiran2004c@gmail.com">Let’s talk</a>
 </footer>
 
 <button class="m-menu-btn" type="button" aria-expanded="false" aria-controls="m-menu"><span>Menu</span><i></i><i></i></button>
