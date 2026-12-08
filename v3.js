@@ -454,9 +454,11 @@
   /* ---------- desktop ---------- */
   mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
     /* hero: name splits, the photograph grows to full bleed while the gradient drains to monochrome */
-    const rv = { x: 47.5, y: 47.5 };
+    /* photo starts fully clipped: nothing shows until the visitor scrolls */
+    const rv = { x: 50, y: 50 };
     const reveal = $('.reveal');
     const clip = () => { reveal.style.clipPath = `inset(${rv.y}% ${rv.x}% ${rv.y}% ${rv.x}%)`; };
+    clip();
     const nameEl = $('.hero-name');
     const hero = gsap.timeline({ scrollTrigger: {
       trigger: '.hero-wrap', start: 'top top', end: 'bottom bottom', scrub: true,
@@ -465,6 +467,7 @@
     hero
       .fromTo('.hero-tag, .hero-bar, .hero-cue', { autoAlpha: 1 }, { autoAlpha: 0, duration: .12, ease: 'none', immediateRender: false }, 0)
       .to(nameEl, { y: () => -(innerHeight / 2 - nameEl.offsetHeight / 2 - parseFloat(getComputedStyle(nameEl).bottom)), duration: .2, ease: 'power2.out' }, 0)
+      .to(rv, { x: 47.5, y: 47.5, duration: .1, ease: 'power2.out', onUpdate: clip }, 0)
       .to(rv, { x: 46.6, duration: .1, ease: 'none', onUpdate: clip }, .1)
       .to(rv, { x: 24, y: 24, duration: .3, ease: 'power2.in', onUpdate: clip }, .2)
       .to('.hero-name .w1', { xPercent: -55, duration: .5, ease: 'none' }, .2)
