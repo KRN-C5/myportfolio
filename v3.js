@@ -298,6 +298,60 @@
   /* ---------- field notes on phones: a native swipe carousel ----------
      The browser scrolls and snaps it on the compositor; focus and parallax come from CSS scroll-driven
      animations (v3.css). JavaScript only updates the caption when a new photograph settles in the centre. */
+  /* ---------- field notes as a WebGL helix (helix.js), loaded when the gallery comes near ----------
+     Falls back to the DOM gallery (corridor on desktop, swipe strip on phones) without WebGL or if the
+     module fails. Reduced motion never reaches here: it keeps the static grid. */
+  const webglOK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  function helixOr(fallback, mode) {
+    if (!webglOK) return fallback();
+    const body = document.body, cls = ['g-helix', mode === 'touch' ? 'g-helix-touch' : 'g-helix-scroll'];
+    body.classList.add(...cls);
+    const gallery = $('.gallery'), pin = $('.gallery-pin');
+    const hudN = $('.orbit-count b'), hudT = $('.orbit-title span'), hudC = $('.orbit-cap'), meter = $('.orbit-meter b');
+    const hint = $('.orbit-meter span'), hintText = hint.textContent;
+    hint.textContent = mode === 'touch' ? 'Drag to turn · Tap to open' : 'Scroll to turn · Click to open';
+    let api = null, dead = false, stopFallback = null;
+    const front = i => {
+      hudN.textContent = String(i + 1).padStart(2, '0');
+      gsap.timeline()
+        .to([hudT, hudC], { opacity: 0, y: -6, duration: .15, ease: 'power2.in', overwrite: true })
+        .add(() => { hudT.textContent = PHOTOS[i][1]; hudC.textContent = PHOTOS[i][2]; })
+        .to(hudT, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' })
+        .to(hudC, { opacity: .65, y: 0, duration: .4, ease: 'power3.out' }, '<.05');
+    };
+    const mount = () => import('/helix.js').then(m => {
+      if (dead) return;
+      api = m.mountHelix({
+        pin, section: gallery, mode, lenis,
+        photos: PHOTOS.map(([id, title, caption]) => ({ src: `/assets/archive/${id}.jpg`, small: `/assets/archive/${id}-small.jpg`, title, caption })),
+        onFront: front,
+        onProgress: f => { meter.style.transform = `scaleX(${f.toFixed(4)})`; },
+      });
+      window.__orbitClick = i => api.open(i);
+    }).catch(err => {
+      if (dead) return;
+      console.warn('Helix unavailable, using the DOM gallery.', err);
+      body.classList.remove(...cls);
+      hint.textContent = hintText;
+      stopFallback = fallback();
+      ScrollTrigger.refresh();
+    });
+    /* load the module and textures a screen or so before the gallery arrives */
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); mount(); } }, { rootMargin: '150% 0px' });
+    near.observe(gallery);
+    return () => {
+      dead = true;
+      near.disconnect();
+      api?.destroy();
+      stopFallback?.();
+      window.__orbitClick = null;
+      body.classList.remove(...cls);
+      hint.textContent = hintText;
+      gsap.set([hudT, hudC], { clearProps: 'all' });
+      meter.style.removeProperty('transform');
+    };
+  }
+
   function swipe() {
     document.body.classList.add('m-swipe');
     const strip = $('.ring'), cards = $$('.ring button');
@@ -385,14 +439,6 @@
     gsap.fromTo('.contact-bg', { clipPath: 'circle(0% at 50% 0%)' }, {
       clipPath: 'circle(150% at 50% 0%)', ease: 'power2.in',
       scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'top top', scrub: true },
-    });
-    gsap.fromTo('.contact-img', { clipPath: 'inset(100% 0% 0% 0%)' }, {
-      clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-      scrollTrigger: { trigger: '.contact-img', start: 'top 95%', end: 'top 35%', scrub: true },
-    });
-    gsap.fromTo('.contact-img img', { scale: 1.35 }, {
-      scale: 1.06, ease: 'none',
-      scrollTrigger: { trigger: '.contact-img', start: 'top 95%', end: 'bottom 30%', scrub: true },
     });
     gsap.from('.contact-links a', {
       yPercent: 100, opacity: 0, duration: .9, ease: 'power3.out', stagger: .06,
@@ -511,7 +557,7 @@
       scrollTrigger: { trigger: '.award-rows', start: 'top 82%' },
     });
 
-    const stopOrbit = corridor(false);
+    const stopOrbit = helixOr(() => corridor(false), 'scroll');
     return () => {
       stopOrbit();
       workEl.classList.remove('w-persp');
@@ -555,7 +601,7 @@
       scrollTrigger: { trigger: li, start: 'top 94%' },
     }));
 
-    return swipe();
+    return helixOr(swipe, 'touch');
   });
 
   /* refresh once fonts settle so measured offsets are right */
