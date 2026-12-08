@@ -211,5 +211,18 @@ window.KIT = (() => {
     addEventListener('scroll', show, { passive: true }); show();
   }
 
+  /* ---------- YouTube demos play in place, in the site's own player (player.js, loaded on first use) ---------- */
+  const ytId = href => { try { const u = new URL(href, location.href); if (/(^|\.)youtube\.com$/.test(u.hostname) && u.pathname === '/watch') return u.searchParams.get('v'); if (u.hostname === 'youtu.be') return u.pathname.slice(1); } catch (e) {} return null; };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.classList.contains('yt-out') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = ytId(a.href);
+    if (!id) return;
+    e.preventDefault();
+    import('/player.js').then(m => m.open(id, a)).catch(() => window.open(a.href, '_blank', 'noopener'));
+  });
+  /* warm the module while the pointer heads for a demo link */
+  document.addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (a && ytId(a.href)) import('/player.js').catch(() => {}); }, { passive: true });
+
   return { reduce, fine, gradient, split, cursor, transitions, counter, menu };
 })();

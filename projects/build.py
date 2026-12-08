@@ -189,9 +189,9 @@ def page(i, c):
     if c['mark']:
         src, alt = c['mark']
         btns = ''.join(
-            f'<a class="cs-btn{"" if play else " ghost"}" href="{href}" target="_blank" rel="noopener" data-magnetic data-cursor="{"Open" if play else "Code"}">'
+            f'<a class="cs-btn{"" if play else " ghost"}" href="{href}" target="_blank" rel="noopener" data-magnetic data-cursor="{("Play" if "youtube.com" in href else "Open") if play else "Code"}">'
             + ('<span class="play" aria-hidden="true"></span>' if play else '') + f'{E(label)}</a>'
-            for label, href, play in c.get('buttons', [('Watch on YouTube', c['demo'], True)]))
+            for label, href, play in c.get('buttons', [('Watch the demo', c['demo'], True)]))
         media = f'''
   <section class="cs-media" aria-labelledby="media-title">
     <figure class="cs-mark"><img src="{src}" width="800" height="800" loading="lazy" alt="{E(alt)}"></figure>

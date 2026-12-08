@@ -67,8 +67,8 @@
 
   /* ---------- work preview data ---------- */
   const WORK = [
-    { date: '2024', role: 'ML + full stack', kind: 'Passive bot detection · 94% accuracy', href: '/projects/botcha/', demo: 'https://www.youtube.com/watch?v=o6A6sKRb26g' },
-    { date: '2025', role: 'Team lead · backend', kind: 'AI astronaut assistant · 500+ concurrent sessions', href: '/projects/maitri/', demo: 'https://www.youtube.com/watch?v=6490AHIMSM0' },
+    { date: '2024', role: 'ML + full stack', kind: 'Passive bot detection · 94% accuracy', href: '/projects/botcha/', demo: 'https://www.youtube.com/watch?v=o6A6sKRb26g', name: 'BOTCHA' },
+    { date: '2025', role: 'Team lead · backend', kind: 'AI astronaut assistant · 500+ concurrent sessions', href: '/projects/maitri/', demo: 'https://www.youtube.com/watch?v=6490AHIMSM0', name: 'MAITRI' },
     { date: '2025', role: 'Co-founder', kind: 'EV charging payment venture · StartupTN Best Startup', href: '/projects/chargeone/', demo: null },
     { date: '2026', role: 'Concept · design · build', kind: 'Self-winding treat roller · Happy While Away hackathon', href: '/projects/cadence/', demo: 'https://cadence-roller.vercel.app/', demoLabel: 'Live site' },
   ];
@@ -91,6 +91,7 @@
     const demo = $('[data-p="demo"]');
     demo.hidden = !d.demo;
     if (d.demo) demo.href = d.demo;
+    demo.dataset.ytTitle = d.name || '';
     $('[data-p="demo-label"]').textContent = d.demoLabel || 'Watch demo';
     activeWork = i;
   }
@@ -98,7 +99,7 @@
     const d = WORK[i], m = document.createElement('div');
     const src = frames[i].querySelector('img').getAttribute('src');
     m.className = 'li-meta';
-    m.innerHTML = `<a class="li-thumb" href="${d.href}" tabindex="-1" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></a><p>${d.kind}</p><a href="${d.href}">Case study</a>` + (d.demo ? `<a href="${d.demo}" target="_blank" rel="noopener">${d.demoLabel || 'Watch demo'}</a>` : '');
+    m.innerHTML = `<a class="li-thumb" href="${d.href}" tabindex="-1" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></a><p>${d.kind}</p><a href="${d.href}">Case study</a>` + (d.demo ? `<a href="${d.demo}" target="_blank" rel="noopener" data-yt-title="${d.name || ''}">${d.demoLabel || 'Watch demo'}</a>` : '');
     li.append(m);
   });
   setWork(0);
