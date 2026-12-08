@@ -100,7 +100,7 @@
 
   let lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.07 });
+    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
     window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -167,17 +167,29 @@
       const frames = []; let loaded = false, want = 0, shown = -1, smooth = 0;
       const load = () => {
         if (loaded) return; loaded = true;
-        for (let i = 0; i < n; i++) { const im = new Image(); im.decoding = 'async'; im.src = `/assets/cadence/film/f${String(i).padStart(2, '0')}.webp`; frames[i] = im; if (i === 0) im.onload = () => { film.classList.add('film-ready'); shown = -1; }; }
+        /* every frame is decoded once, off the main thread, into an ImageBitmap: drawing one is then a GPU copy,
+           where drawing a plain <img> could re-decode the WebP on the main thread mid-scroll */
+        const ready = (i, bmp) => { frames[i] = bmp; if (i === 0) { film.classList.add('film-ready'); shown = -1; } };
+        const viaImg = (i, src) => { const im = new Image(); im.decoding = 'async'; im.src = src; im.decode().then(() => ready(i, im)).catch(() => {}); };
+        for (let i = 0; i < n; i++) {
+          const src = `/assets/cadence/film/f${String(i).padStart(2, '0')}.webp`;
+          if (!window.createImageBitmap) { viaImg(i, src); continue; }
+          fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).then(bmp => ready(i, bmp)).catch(() => viaImg(i, src));
+        }
       };
       new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(film);
+      /* normally the frames load in idle time right after the page settles, long before the film is reached */
+      const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 1500));
+      if (document.readyState === 'complete') setTimeout(whenIdle, 800); else addEventListener('load', () => setTimeout(whenIdle, 800), { once: true });
       const size = () => { const d = Math.min(devicePixelRatio, 1.5); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; shown = -1; };
       size(); addEventListener('resize', size);
       const paint = i => {
         let im = frames[i];
-        for (let k = i; k >= 0 && !(im && im.complete && im.naturalWidth); k--) im = frames[k];
-        if (!im || !im.naturalWidth) return;
-        const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
-        const w = im.naturalWidth * s, h = im.naturalHeight * s;
+        for (let k = i; k >= 0 && !im; k--) im = frames[k];
+        if (!im) return;
+        const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+        const s = Math.max(cv.width / iw, cv.height / ih);
+        const w = iw * s, h = ih * s;
         g.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
       };
       const tick = () => {

@@ -105,28 +105,54 @@ export function mountHelix({ pin, section, photos, mode = 'scroll', lenis = null
     items.push(mesh);
   }
 
-  /* ---------- textures: decoded off the main thread, uploaded one per frame, sized for the device ---------- */
-  const textures = new Array(N).fill(null);
+  /* ---------- textures: decoded off the main thread, uploaded to the GPU in idle time ----------
+     createImageBitmap decodes (and flips) on a worker thread, so the upload is a plain copy. Uploads run
+     one per idle slot, normally while the visitor is still far above the gallery, never mid-frame. */
+  const textures = new Array(N).fill(null), aspect = new Array(N).fill(1.5);
   const pendingUpload = [];
-  let disposed = false;
-  photos.forEach((ph, p) => {
+  let disposed = false, pumping = false;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 60);
+  const pump = () => {
+    if (pumping || disposed || !pendingUpload.length) return;
+    pumping = true;
+    idle(() => {
+      pumping = false;
+      if (disposed) return;
+      const p = pendingUpload.shift();
+      renderer.initTexture(textures[p]);
+      applyTexture(p);
+      pump();
+    });
+  };
+  const addTexture = (p, image, flipped) => {
+    if (disposed) { image.close?.(); return; }
+    const tex = new THREE.Texture(image);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = !flipped;
+    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.needsUpdate = true;
+    textures[p] = tex;
+    aspect[p] = image.width / image.height;
+    pendingUpload.push(p);
+    pump();
+  };
+  const viaImage = (p, src) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.src = touch ? ph.small : ph.src;
-    img.decode().then(() => {
-      if (disposed) return;
-      const tex = new THREE.Texture(img);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.needsUpdate = true;
-      textures[p] = tex;
-      pendingUpload.push(p);
-    }).catch(() => {});
+    img.src = src;
+    img.decode().then(() => addTexture(p, img, false)).catch(() => {});
+  };
+  photos.forEach((ph, p) => {
+    const src = touch ? ph.small : ph.src;
+    if (!window.createImageBitmap) return viaImage(p, src);
+    fetch(src).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' }))
+      .then(bmp => addTexture(p, bmp, true))
+      .catch(() => viaImage(p, src));
   });
   const applyTexture = p => {
-    const tex = textures[p], ia = tex.image.naturalWidth / tex.image.naturalHeight, pa = PW / PH;
+    const tex = textures[p], ia = aspect[p], pa = PW / PH;
     const cover = ia > pa ? new THREE.Vector2(pa / ia, 1) : new THREE.Vector2(1, ia / pa);
     items.forEach(m => {
       if (m.userData.p !== p) return;
@@ -157,6 +183,8 @@ export function mountHelix({ pin, section, photos, mode = 'scroll', lenis = null
     camera.updateProjectionMatrix();
   };
   layout();
+  /* compile the print shader ahead of time (in parallel where the driver allows), not on the first visible frame */
+  idle(() => { if (disposed) return; (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).then(() => { if (!disposed && !inView) renderer.render(scene, camera); }).catch(() => {}); });
   const ro = new ResizeObserver(layout);
   ro.observe(pin);
   off.push(() => ro.disconnect());
@@ -245,7 +273,6 @@ export function mountHelix({ pin, section, photos, mode = 'scroll', lenis = null
     if (!inView || disposed) return;
     raf = requestAnimationFrame(frame);
     if (!P) layout();
-    if (pendingUpload.length) { const p = pendingUpload.shift(); renderer.initTexture(textures[p]); applyTexture(p); }
 
     if (!paused) {
       if (touch && !drag && now - lastInput > 4500) target += .0035;     // an idle helix drifts slowly
@@ -351,11 +378,11 @@ export function mountHelix({ pin, section, photos, mode = 'scroll', lenis = null
     if (hovered) { hovered = null; setCursor(false); }
     lockScroll(true);
     const ph = photos[m.userData.p], tex = textures[m.userData.p];
-    const ia = tex ? tex.image.naturalWidth / tex.image.naturalHeight : 1.5;
+    const ia = tex ? aspect[m.userData.p] : 1.5;
     m.userData.hover = 0; m.scale.setScalar(1 + .1 * smooth(.85, 1, (Math.cos(m.userData.s * Math.PI * 2 / P.K) + 1) / 2) * (1 - Math.min(1, Math.abs(m.userData.s))));
     renderer.render(scene, camera);
     const r0 = rectOf(m);
-    vImg.src = tex ? tex.image.src : ph.small;
+    vImg.src = touch ? ph.small : ph.src; // already in the HTTP cache from the texture fetch
     vImg.alt = ph.title;
     if (touch) { const hi = new Image(); hi.src = ph.src; hi.decode().then(() => { if (openMesh === m) vImg.src = ph.src; }).catch(() => {}); }
     view.querySelector('.hx-n').textContent = `${String(m.userData.p + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;

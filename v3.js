@@ -119,7 +119,7 @@
 
   let lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.06 });
+    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 }); // 0.1: follows the wheel closely; lower values feel floaty, like lag
     window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -338,8 +338,14 @@
       ScrollTrigger.refresh();
     });
     /* load the module and textures a screen or so before the gallery arrives */
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); mount(); } }, { rootMargin: '150% 0px' });
+    /* start the helix in idle time soon after load (shader, textures, renderer), so none of that work
+       lands mid-scroll; the observer is the backstop if the visitor races down before the page is idle */
+    let started = false;
+    const start = () => { if (started || dead) return; started = true; near.disconnect(); mount(); };
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); }, { rootMargin: '150% 0px' });
     near.observe(gallery);
+    const whenIdle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 1500));
+    if (document.readyState === 'complete') setTimeout(whenIdle, 600); else addEventListener('load', () => setTimeout(whenIdle, 600), { once: true });
     return () => {
       dead = true;
       near.disconnect();
